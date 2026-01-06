@@ -8,7 +8,7 @@ from flask_cors import CORS
 from werkzeug.utils import secure_filename
 from datetime import datetime
 
-from rag_app import RAGEngine
+from rag_app import AdvancedRAGEngine
 
 # Initialize Flask app
 app = Flask(__name__)
@@ -22,7 +22,7 @@ ALLOWED_EXTENSIONS = {'pdf', 'txt'}
 # Ensure upload folder exists
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
-# Initialize RAG engine
+# Initialize Advanced RAG engine
 rag_engine = None
 
 
@@ -33,12 +33,12 @@ def allowed_file(filename):
 
 @app.before_request
 def initialize_engine():
-    """Initialize RAG engine before first request"""
+    """Initialize Advanced RAG engine before first request"""
     global rag_engine
     if rag_engine is None:
-        rag_engine = RAGEngine()
+        rag_engine = AdvancedRAGEngine()
         if not rag_engine.initialize():
-            return jsonify({'error': 'Failed to initialize RAG engine'}), 500
+            return jsonify({'error': 'Failed to initialize Advanced RAG engine'}), 500
 
 
 @app.route('/')

@@ -28,29 +28,50 @@ class OllamaClient:
             return False
 
     def generate_response(self, prompt: str, context: Optional[List[str]] = None,
-                          stream: bool = False) -> str:
+                          sources: Optional[List[Dict]] = None, stream: bool = False) -> str:
         """
-        Generate a response from the LLM
+        Generate a response from the LLM with citation support
 
         Args:
             prompt: User query
             context: List of relevant document chunks for context
+            sources: List of source metadata dicts
             stream: Whether to stream the response
 
         Returns:
             Generated response text
         """
-        # Build the full prompt with context
+        # Build the full prompt with context and citation instructions
         if context:
-            context_text = "\n\n".join([f"Document {i+1}:\n{doc}" for i, doc in enumerate(context)])
-            full_prompt = f"""You are a helpful assistant that answers questions based on the provided documents.
+            # Build context with source references
+            context_parts = []
+            for i, doc in enumerate(context):
+                source_info = ""
+                if sources and i < len(sources):
+                    source = sources[i]
+                    filename = source.get('filename', 'Unknown')
+                    page = source.get('page_number', 'N/A')
+                    source_info = f" [Source: {filename}, Page: {page}]"
+
+                context_parts.append(f"Document {i+1}{source_info}:\n{doc}")
+
+            context_text = "\n\n".join(context_parts)
+
+            full_prompt = f"""You are a helpful assistant that answers questions based on provided documents.
+
+IMPORTANT INSTRUCTIONS:
+1. Answer the question using ONLY the information from the provided documents
+2. ALWAYS cite your sources by mentioning the document number and source information
+3. Use this format for citations: [Document X: filename, Page Y]
+4. Every factual statement should have a citation
+5. If the answer cannot be found in the provided documents, clearly state that
 
 Context Documents:
 {context_text}
 
 User Question: {prompt}
 
-Please answer the question based on the context provided above. If the answer cannot be found in the context, say so."""
+Answer (with citations):"""
         else:
             full_prompt = prompt
 

@@ -19,6 +19,21 @@ services:
       timeout: 5s
       retries: 5
 
+  # Qdrant Vector Database
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: rag_qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   # RAG Application
   rag_app:
     build: .
@@ -38,6 +53,19 @@ services:
       DB_USER: postgres
       DB_PASSWORD: postgres123
 
+      # Qdrant Configuration
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: 6333
+      QDRANT_COLLECTION_NAME: rag_documents
+
+      # Advanced RAG Features
+      USE_HYBRID_SEARCH: "true"
+      USE_RERANKER: "true"
+      RERANKER_MODEL: BAAI/bge-reranker-v2-m3
+      TOP_K_RETRIEVAL: 50
+      TOP_K_RERANK: 5
+      USE_DOCLING: "true"
+
       # Application Settings
       DOCUMENTS_DIR: ./documents
       CHUNK_SIZE: 1000
@@ -50,7 +78,10 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      qdrant:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
   postgres_data:
+  qdrant_data:
