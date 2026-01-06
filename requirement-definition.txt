@@ -88,3 +88,64 @@ Insert a Reranker step after the vector search but before the LLM.
 Enforce a "Citation UI" where the user can click a source to see the original snippet.
 
 Use a local database like Qdrant (Docker) instead of in-memory FAISS for persistent, managed stores.
+
+
+----------- update v3 --------------
+The updates to your repository show significant progress toward a "Production RAG" setup. By moving to **ChromaDB** and integrating **LlamaIndex**, you’ve transitioned from a script to a proper architecture.
+
+However, to truly mimic **Google File Search** using only Ollama and self-hosted tools, the focus needs to shift from "retrieval" to "intelligence about the files." Here is the comparison and the next set of optimizations.
+
+### **What You’ve Improved (The 2.0 State)**
+
+* **Persistence:** Switching from FAISS (in-memory) to **ChromaDB** allows the app to behave like a "store" where files stay indexed across sessions.
+* **Framework Power:** Using **LlamaIndex** is a massive upgrade over manual LangChain loops. It handles metadata and nodes more intelligently, which is the foundation of Google-like search.
+* **Provider Flexibility:** You’ve added support for custom Ollama endpoints, which is crucial for self-hosting.
+
+---
+
+### **The "Google File Search" Gap: What’s Missing?**
+
+Google File Search is distinct because it doesn't just find text; it **understands document structure**. To bridge this gap locally, implement these three pillars:
+
+#### **1. Structural Intelligence (Beyond Text Chunks)**
+
+Google File Search excels at reading tables, headers, and images.
+
+* **The Gap:** Standard RAG often loses the context of a table (e.g., a number in a cell loses its column header context).
+* **The Fix:** Replace `SimpleDirectoryReader` with **Docling** or **LlamaParse** (self-hosted).
+* **Action:** Convert PDFs to **Markdown** before indexing. Markdown preserves table structures and hierarchical headings, allowing the LLM to understand that "Value: 50" belongs to "Q4 Revenue."
+
+
+
+#### **2. Reasoning-Based Retrieval (Agentic RAG)**
+
+Google doesn't just look for "keywords"; it reasons about the query.
+
+* **The Gap:** If a user asks "Compare the revenue of project X and Y," a standard retriever might only pull chunks for project X.
+* **The Fix:** Implement a **Sub-Question Query Engine**.
+* **Action:** Use LlamaIndex’s `SubQuestionQueryEngine`. When a complex query comes in, it uses your Ollama model (like `Llama 3.1`) to break the query into sub-queries, executes them against the file store, and synthesizes a final answer.
+
+
+
+#### **3. The "Grounding" UI & Citations**
+
+A key feature of Gemini File Search is the side-by-side view or clickable citations.
+
+* **The Gap:** Most RAG apps provide an answer but don't show *exactly* where it came from in the document.
+* **The Fix:** **Metadata-Rich Nodes**.
+* **Action:** Ensure your ingestion pipeline stores `file_name`, `page_number`, and `file_path`. In your UI (Streamlit/Next.js), when a response is generated, display the "Source Nodes" metadata as clickable links that open the specific PDF page.
+
+
+
+---
+
+### **Strategic Technical Checklist**
+
+| Feature | Your Current App | Google File Search Level (Self-Hosted) | Recommended Tool |
+| --- | --- | --- | --- |
+| **Parsing** | Basic PDF/Text | Layout-Aware (Tables/Forms) | **Docling** (local) |
+| **Search** | Vector Search | Hybrid (Vector + Keyword/BM25) | **Qdrant** or **Chroma + BM25** |
+| **Reasoning** | Single Query | Multi-step / Sub-questions | **LlamaIndex Agents** |
+| **Reranking** | Top-K | Semantic Reranking | **BGE-Reranker-v2-m3** |
+| **Context** | 2k-4k tokens | 32k-128k tokens | Set `num_ctx 32768` in Ollama |
+

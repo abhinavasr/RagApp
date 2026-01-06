@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Production RAG - Google-Style File Search</title>
+    <link rel="stylesheet" href="/static/css/style_enhanced.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Production RAG System</h1>
+            <p class="subtitle">Google Gemini File Search-like capabilities • Powered by LlamaIndex + Ollama</p>
+            <div class="hardware-status">
+                <span class="status-badge">RTX 4090 Ready</span>
+                <span class="status-badge">128k Context</span>
+                <span class="status-badge">Agentic RAG</span>
+            </div>
+        </header>
+
+        <!-- Upload Section -->
+        <section class="upload-section card">
+            <h2>📤 Upload Document</h2>
+            <div class="upload-area" id="uploadArea">
+                <input type="file" id="fileInput" accept=".pdf,.txt" style="display: none;" multiple>
+                <div class="upload-content">
+                    <div class="upload-icon">📄</div>
+                    <p class="upload-title">Drag & drop files here or click to browse</p>
+                    <p class="file-types">Supported: PDF, TXT • Layout-aware parsing with Docling</p>
+                </div>
+            </div>
+            <div id="uploadStatus"></div>
+            <div class="upload-info">
+                <p><strong>Processing:</strong> Docling → Structure Preservation → Embeddings → Vector Store</p>
+            </div>
+        </section>
+
+        <!-- Documents List -->
+        <section class="documents-section card">
+            <div class="section-header">
+                <h2>📚 Document Store</h2>
+                <button id="refreshBtn" class="btn btn-secondary">🔄 Refresh</button>
+            </div>
+            <div id="documentsList" class="documents-grid"></div>
+        </section>
+
+        <!-- Search Section -->
+        <section class="search-section card">
+            <h2>🔎 Hybrid Search</h2>
+            <p class="section-description">Combines semantic (vector) + keyword (BM25) search with reranking</p>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search for specific terms or concepts...">
+                <button id="searchBtn" class="btn btn-primary">Search</button>
+            </div>
+            <div id="searchResults"></div>
+        </section>
+
+        <!-- Query Section -->
+        <section class="query-section card">
+            <div class="section-header">
+                <h2>💬 Ask Questions</h2>
+                <label class="toggle-label">
+                    <input type="checkbox" id="useSubQuestions" checked>
+                    <span>Enable Complex Reasoning (Sub-Questions)</span>
+                </label>
+            </div>
+            <p class="section-description">Ask complex questions - the system will decompose and reason automatically</p>
+            <div class="query-box">
+                <textarea id="queryInput" placeholder="Examples:&#10;• Compare revenue between project X and Y&#10;• What are the key differences between...&#10;• Summarize all findings about..." rows="4"></textarea>
+                <button id="queryBtn" class="btn btn-primary">🤖 Ask Question</button>
+            </div>
+            <div id="queryResults"></div>
+        </section>
+    </div>
+
+    <script src="/static/js/app_enhanced.js"></script>
+</body>
+</html>
