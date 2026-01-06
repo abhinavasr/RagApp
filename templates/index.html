@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Document Search - File Search API</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 RAG Document Search</h1>
+            <p class="subtitle">Upload documents and query them using AI</p>
+        </header>
+
+        <!-- Upload Section -->
+        <section class="upload-section">
+            <h2>📤 Upload Document</h2>
+            <div class="upload-area" id="uploadArea">
+                <input type="file" id="fileInput" accept=".pdf,.txt" style="display: none;">
+                <div class="upload-content">
+                    <p>📄 Drag & drop a file here or click to browse</p>
+                    <p class="file-types">Supported: PDF, TXT</p>
+                </div>
+            </div>
+            <div id="uploadStatus"></div>
+        </section>
+
+        <!-- Documents List -->
+        <section class="documents-section">
+            <h2>📚 My Documents</h2>
+            <button id="refreshBtn" class="btn btn-secondary">🔄 Refresh</button>
+            <div id="documentsList"></div>
+        </section>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <h2>🔎 Search Documents</h2>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search across all documents...">
+                <button id="searchBtn" class="btn btn-primary">Search</button>
+            </div>
+            <div id="searchResults"></div>
+        </section>
+
+        <!-- Query Section -->
+        <section class="query-section">
+            <h2>💬 Ask Questions</h2>
+            <div class="query-box">
+                <textarea id="queryInput" placeholder="Ask a question about your documents..." rows="3"></textarea>
+                <button id="queryBtn" class="btn btn-primary">Ask Question</button>
+            </div>
+            <div id="queryResults"></div>
+        </section>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

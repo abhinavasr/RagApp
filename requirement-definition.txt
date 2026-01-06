@@ -1,0 +1,7 @@
+help me write a python application that leverages existing ollama model (qwen3:8b) to ollama hosted on 192.168.86.41:11434
+1. Takes input as text or file (pdf)
+2. if PDF then saves it in system and do RAG.
+3. uses postgress for storage (install postgress on system if not already available)
+4. allows user to perform query across all the documents that have been historically stored with the system.
+5. enables user to search and query the documents
+6. always shares the link to respective documents.

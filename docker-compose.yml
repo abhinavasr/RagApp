@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: rag_postgres
+    environment:
+      POSTGRES_DB: rag_documents
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # RAG Application
+  rag_app:
+    build: .
+    container_name: rag_app
+    environment:
+      # Ollama Configuration (external host)
+      OLLAMA_HOST: 192.168.86.41:11434
+      OLLAMA_MODEL: qwen2.5:3b
+      OLLAMA_EMBEDDING_MODEL: nomic-embed-text
+      OLLAMA_VISION_MODEL: llava:7b
+      USE_VISION_AI: "true"
+
+      # PostgreSQL Configuration
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: rag_documents
+      DB_USER: postgres
+      DB_PASSWORD: postgres123
+
+      # Application Settings
+      DOCUMENTS_DIR: ./documents
+      CHUNK_SIZE: 1000
+      CHUNK_OVERLAP: 200
+    volumes:
+      - ./documents:/app/documents
+      - ./uploads:/app/uploads
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
